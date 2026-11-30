@@ -3,61 +3,371 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IT 412 Items App</title>
+  <title>IT 412 Final Project · Cloud Items</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
-    input, button { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
-    button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
-    li { padding: 8px; border-bottom: 1px solid #ddd; }
-    #msg { color: #b91c1c; }
+    :root {
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --card-border: #e4e4e7;
+      --text: #09090b;
+      --muted: #71717a;
+      --soft: #f4f4f5;
+      --input-bg: #ffffff;
+      --input-border: #d4d4d8;
+      --focus-ring: rgba(9, 9, 11, 0.12);
+      --btn-bg: #09090b;
+      --btn-text: #ffffff;
+      --avatar-bg: #27272a;
+      --avatar-text: #ffffff;
+      --shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.25);
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --card: #18181b;
+        --card-border: #27272a;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+        --soft: #27272a;
+        --input-bg: #09090b;
+        --input-border: #3f3f46;
+        --focus-ring: rgba(250, 250, 250, 0.14);
+        --btn-bg: #fafafa;
+        --btn-text: #09090b;
+        --avatar-bg: #3f3f46;
+        --avatar-text: #fafafa;
+        --shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.8);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
+
+    /* ---------- Header ---------- */
+    .course {
+      margin: 0 0 28px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--text);
+      animation: fadeUp 0.6s ease both;
+    }
+    header { margin-bottom: 24px; animation: fadeUp 0.6s 0.05s ease both; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: var(--card); border: 1px solid var(--card-border);
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--text);
+      animation: pulse 2s infinite;
+    }
+    h1 {
+      margin: 14px 0 6px; font-size: clamp(32px, 6vw, 44px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* ---------- Form ---------- */
+    form { padding: 20px; animation: fadeUp 0.6s 0.1s ease both; }
+    .fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+    @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px 14px; font: inherit; font-size: 15px; color: var(--text);
+      background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: var(--muted); opacity: 0.7; }
+    input:focus { border-color: var(--text); box-shadow: 0 0 0 4px var(--focus-ring); }
+    input.invalid { border-color: var(--text); border-width: 2px; animation: shake 0.35s; }
+
+    button {
+      margin-top: 14px; width: 100%; padding: 13px; font: inherit; font-size: 15px; font-weight: 600;
+      color: var(--btn-text); background: var(--btn-bg);
+      border: 0; border-radius: 10px; cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5); }
+    button:active { transform: translateY(0) scale(0.99); }
+    button:disabled { opacity: 0.7; cursor: wait; transform: none; }
+    .spinner {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid currentColor; border-top-color: transparent;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    button.loading .spinner { display: block; }
+
+    /* ---------- List ---------- */
+    .list-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 32px 4px 12px; animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .list-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .count {
+      min-width: 28px; padding: 3px 10px; border-radius: 999px; text-align: center;
+      font-size: 13px; font-weight: 700; color: var(--text);
+      background: var(--card); border: 1px solid var(--card-border);
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .count.bump { transform: scale(1.3); }
+
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+    .item {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      animation: itemIn 0.5s cubic-bezier(.2,.8,.2,1) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+      transition: transform 0.2s ease, border-color 0.2s;
+    }
+    .item:hover { transform: translateY(-2px); border-color: var(--muted); }
+    .item.new { animation: newIn 0.6s cubic-bezier(.2,.8,.2,1) both, glow 1.4s ease 0.2s; }
+
+    .avatar {
+      flex: none; width: 42px; height: 42px; border-radius: 10px;
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 17px;
+      color: var(--avatar-text); background: var(--avatar-bg);
+    }
+    .item-body { min-width: 0; flex: 1; }
+    .item-name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+    .item-desc { color: var(--muted); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+    .item-time { flex: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+    /* Skeleton + empty state */
+    .skeleton { height: 70px; border-radius: var(--radius); background: var(--card);
+      border: 1px solid var(--card-border); position: relative; overflow: hidden; }
+    .skeleton::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, var(--soft), transparent);
+      animation: shimmer 1.2s infinite;
+    }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); animation: fadeUp 0.5s ease both; }
+    .empty .icon { font-size: 30px; margin-bottom: 8px; filter: grayscale(1); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+      padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 500;
+      color: var(--btn-text); background: var(--btn-bg);
+      box-shadow: 0 12px 30px -10px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.8,.2,1);
+      max-width: calc(100% - 32px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    footer { margin-top: 40px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    /* ---------- Animations ---------- */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes itemIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @keyframes newIn {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.95); }
+      60% { opacity: 1; transform: translateY(2px) scale(1.01); }
+      100% { transform: none; }
+    }
+    @keyframes glow {
+      0% { box-shadow: 0 0 0 0 rgba(113, 113, 122, 0.45); }
+      100% { box-shadow: 0 0 0 14px rgba(113, 113, 122, 0); }
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <h1>Items</h1>
+  <div class="wrap">
+    <p class="course">IT 412 Platform Technologies Final Project</p>
 
-  <form id="form">
-    <input id="name" placeholder="Name (required)" />
-    <input id="description" placeholder="Description (optional)" />
-    <button type="submit">Add Item</button>
-  </form>
-  <p id="msg"></p>
+    <header>
+      <span class="badge"><span class="dot"></span> Live · MongoDB Atlas</span>
+      <h1>Cloud Items</h1>
+      <p class="subtitle">Add an item and it's saved to the cloud database in real time.</p>
+    </header>
 
-  <ul id="list"></ul>
+    <form id="form" class="card" novalidate>
+      <div class="fields">
+        <div>
+          <label for="name">Name *</label>
+          <input id="name" placeholder="e.g. Laptop" autocomplete="off" maxlength="100" />
+        </div>
+        <div>
+          <label for="description">Description</label>
+          <input id="description" placeholder="Optional details" autocomplete="off" maxlength="200" />
+        </div>
+      </div>
+      <button type="submit" id="submit"><span class="spinner"></span><span class="btn-label">Add Item</span></button>
+    </form>
+
+    <div class="list-head">
+      <h2>Saved items</h2>
+      <span class="count" id="count">0</span>
+    </div>
+    <ul id="list"></ul>
+
+    <footer>Node.js + Express on Render · MongoDB Atlas</footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const list = document.getElementById("list");
-    const msg = document.getElementById("msg");
+    const countEl = document.getElementById("count");
+    const form = document.getElementById("form");
+    const nameInput = document.getElementById("name");
+    const descInput = document.getElementById("description");
+    const submitBtn = document.getElementById("submit");
+    const toastEl = document.getElementById("toast");
+    let count = 0;
 
-    async function loadItems() {
-      const res = await fetch("/api/items");
-      const items = await res.json();
-      list.innerHTML = "";
-      items.forEach((item) => {
-        const li = document.createElement("li");
-        li.textContent = item.name + (item.description ? " — " + item.description : "");
-        list.appendChild(li);
-      });
+    function timeAgo(date) {
+      const s = Math.floor((Date.now() - new Date(date)) / 1000);
+      if (s < 60) return "just now";
+      if (s < 3600) return Math.floor(s / 60) + "m ago";
+      if (s < 86400) return Math.floor(s / 3600) + "h ago";
+      return Math.floor(s / 86400) + "d ago";
     }
 
-    document.getElementById("form").addEventListener("submit", async (e) => {
+    function setCount(n) {
+      count = n;
+      countEl.textContent = n;
+      countEl.classList.add("bump");
+      setTimeout(() => countEl.classList.remove("bump"), 250);
+    }
+
+    function toast(text) {
+      toastEl.textContent = text;
+      toastEl.className = "toast show";
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => (toastEl.className = "toast"), 2600);
+    }
+
+    // Build one item card (textContent keeps user input safe from HTML injection)
+    function itemEl(item, index, isNew) {
+      const li = document.createElement("li");
+      li.className = "item card" + (isNew ? " new" : "");
+      li.style.setProperty("--i", index);
+
+      const name = item.name || "";
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = name.charAt(0).toUpperCase();
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      const title = document.createElement("div");
+      title.className = "item-name";
+      title.textContent = name;
+      body.appendChild(title);
+      if (item.description) {
+        const desc = document.createElement("div");
+        desc.className = "item-desc";
+        desc.textContent = item.description;
+        body.appendChild(desc);
+      }
+
+      const time = document.createElement("div");
+      time.className = "item-time";
+      time.textContent = item.createdAt ? timeAgo(item.createdAt) : "";
+
+      li.append(avatar, body, time);
+      return li;
+    }
+
+    function showEmpty() {
+      list.innerHTML = '<li class="empty card"><div class="icon">📦</div>No items yet — add your first one above.</li>';
+    }
+
+    function showSkeleton() {
+      list.innerHTML = '<li class="skeleton"></li>'.repeat(3);
+    }
+
+    async function loadItems() {
+      showSkeleton();
+      try {
+        const res = await fetch("/api/items");
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+        list.innerHTML = "";
+        if (items.length === 0) showEmpty();
+        items.forEach((item, i) => list.appendChild(itemEl(item, i, false)));
+        setCount(items.length);
+      } catch {
+        list.innerHTML = '<li class="empty card"><div class="icon">⚠️</div>Could not load items. Try refreshing.</li>';
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const res = await fetch("/api/items", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: document.getElementById("name").value,
-          description: document.getElementById("description").value,
-        }),
-      });
-      const data = await res.json();
-      if (res.status === 201) {
-        msg.textContent = "";
-        e.target.reset();
-        loadItems();
-      } else {
-        msg.textContent = data.error;
+      nameInput.classList.remove("invalid");
+
+      if (!nameInput.value.trim()) {
+        void nameInput.offsetWidth; // restart shake animation
+        nameInput.classList.add("invalid");
+        nameInput.focus();
+        toast("Please enter a name");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add("loading");
+      submitBtn.querySelector(".btn-label").textContent = "Saving…";
+
+      try {
+        const res = await fetch("/api/items", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: nameInput.value, description: descInput.value }),
+        });
+        const data = await res.json();
+
+        if (res.status === 201) {
+          if (count === 0) list.innerHTML = "";
+          list.prepend(itemEl(data, 0, true));
+          setCount(count + 1);
+          form.reset();
+          nameInput.focus();
+          toast("Item saved to the cloud ✓");
+        } else {
+          toast(data.error || "Something went wrong");
+        }
+      } catch {
+        toast("Network error — please try again");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("loading");
+        submitBtn.querySelector(".btn-label").textContent = "Add Item";
       }
     });
+
+    nameInput.addEventListener("input", () => nameInput.classList.remove("invalid"));
 
     loadItems();
   </script>
