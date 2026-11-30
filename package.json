@@ -1,0 +1,17 @@
+{
+  "name": "it412-paas-app",
+  "version": "1.0.0",
+  "description": "IT 412 Final Project - Express app on Render with MongoDB Atlas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.1"
+  }
+}
